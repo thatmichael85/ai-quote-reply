@@ -1,5 +1,8 @@
 # claude-quote-bar
 
+@~/.llms/dev-rules.md
+This is a code project: also follow `~/.llms/dev-rules.md`.
+
 A personal Chrome extension (Manifest V3, loaded unpacked) for Michael. On a claude.ai/code
 session page or a claude.ai chat page, highlighting text in the conversation shows a small menu;
 each action quotes the text into the message box with a preset line and leaves the cursor ready
