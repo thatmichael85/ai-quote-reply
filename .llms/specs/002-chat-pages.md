@@ -1,8 +1,15 @@
-# 002: Quote bar on claude.ai chat pages
+---
+id: "002"
+title: "Quote bar on claude.ai chat pages"
+description: "The quote bar also works on claude.ai chat pages, with the same actions and keys, and matches the page's light or dark theme"
+status: active
+date: 2026-11-29
+supersedes: ["001-R2"]
+# 001-R2: adds chat pages to the pages the extension acts on
+superseded_by: []
+---
 
-**Status:** active
-**Date:** 2026-11-29
-**Supersedes:** 001 (001-R2: adds chat pages to the pages the extension acts on)
+# 002: Quote bar on claude.ai chat pages
 
 ---
 

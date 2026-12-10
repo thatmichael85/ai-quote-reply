@@ -1,8 +1,15 @@
-# 001: Quote bar for claude.ai/code sessions
+---
+id: "001"
+title: "Quote bar for claude.ai/code sessions"
+description: "Chrome extension: highlight text on claude.ai/code session pages to quote it into the message box with one of six actions; never sends"
+status: active
+date: 2026-11-29
+supersedes: []
+superseded_by: ["002"]
+# 002: 001-R2: adds chat pages to the pages the extension acts on
+---
 
-**Status:** active
-**Date:** 2026-11-29
-**Supersedes:** none
+# 001: Quote bar for claude.ai/code sessions
 
 ---
 
