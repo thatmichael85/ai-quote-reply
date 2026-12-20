@@ -1,0 +1,23 @@
+<div data-hatch-shell-hydration-state="hydrated">
+  <nav id="sidebar">
+    <a id="sidebar-link" href="/"><span>Side chat item</span></a>
+  </nav>
+  <div id="main">
+    <div id="scroller" style="overflow-y: auto;">
+      <div role="log" aria-live="polite" aria-label="Chat messages" data-hatch-chat-column="true">
+        <div data-message-item="true" data-message-role="user">
+          <p id="user-text">Please review this schema draft.</p>
+        </div>
+        <div data-message-item="true" data-message-role="assistant">
+          <p id="assistant-text">First issue: missing keys are deleted silently during corrections.</p>
+          <p id="assistant-text-2">Second issue: concurrent edits can fork the append chain.</p>
+        </div>
+      </div>
+    </div>
+    <div id="composer-card">
+      <div id="composer-inner">
+        <textarea dir="auto" data-hatch-composer-prehydration-input="true" rows="1" aria-label="Message" placeholder="Message"></textarea>
+      </div>
+    </div>
+  </div>
+</div>

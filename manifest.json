@@ -1,12 +1,20 @@
 {
   "manifest_version": 3,
-  "name": "Claude Quote Bar",
-  "version": "0.2.0",
-  "description": "Highlight text in a claude.ai chat or claude.ai/code session to quote it into the message box with a preset reply.",
+  "name": "AI Quote Reply",
+  "version": "0.3.0",
+  "description": "Highlight text in supported AI chats (claude.ai, muse.ai) to quote it into the message box with a preset reply.",
   "content_scripts": [
     {
-      "matches": ["https://claude.ai/*"],
-      "js": ["src/core.js", "src/placement.js", "src/claudePage.js", "src/menu.js", "src/content.js"],
+      "matches": ["https://claude.ai/*", "https://muse.ai/*"],
+      "js": [
+        "src/core.js",
+        "src/placement.js",
+        "src/page.js",
+        "src/sites/claude.js",
+        "src/sites/muse.js",
+        "src/menu.js",
+        "src/content.js"
+      ],
       "run_at": "document_idle"
     }
   ]

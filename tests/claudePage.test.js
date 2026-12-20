@@ -2,10 +2,11 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import "../src/core.js";
-import "../src/claudePage.js";
+import "../src/page.js";
+import "../src/sites/claude.js";
 import { FakeDataTransfer, FakeClipboardEvent, emulateEditorPaste } from "./helpers.js";
 
-const QB = globalThis.QuoteBar;
+const QB = globalThis.QuoteBar.getSite("claude");
 const fixture = readFileSync(resolve(process.cwd(), "tests/fixtures/session.html"), "utf8");
 
 beforeEach(() => {
