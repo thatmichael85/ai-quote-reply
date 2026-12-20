@@ -39,3 +39,58 @@ export function emulateEditorPaste(el) {
   return seen;
 }
 
+// In-memory stand-in for chrome.storage.local + chrome.storage.onChanged shared across extension pages and tabs.
+export function createFakeChromeStorage(initial = {}) {
+  const data = structuredClone(initial);
+  const listeners = new Set();
+
+  return {
+    data,
+    listeners,
+    chrome: {
+      runtime: { id: "test-extension-id" },
+      storage: {
+        local: {
+          async get(key) {
+            if (key == null) return structuredClone(data);
+            if (typeof key === "string") {
+              return key in data ? { [key]: structuredClone(data[key]) } : {};
+            }
+            const out = {};
+            for (const k of key) if (k in data) out[k] = structuredClone(data[k]);
+            return out;
+          },
+          async set(items) {
+            const changes = {};
+            for (const [k, v] of Object.entries(items)) {
+              const change = { newValue: structuredClone(v) };
+              if (k in data) change.oldValue = structuredClone(data[k]);
+              data[k] = structuredClone(v);
+              changes[k] = change;
+            }
+            for (const fn of [...listeners]) fn(structuredClone(changes), "local");
+          },
+          async clear() {
+            const changes = {};
+            for (const k of Object.keys(data)) {
+              changes[k] = { oldValue: structuredClone(data[k]) };
+              delete data[k];
+            }
+            if (Object.keys(changes).length) {
+              for (const fn of [...listeners]) fn(structuredClone(changes), "local");
+            }
+          },
+        },
+        onChanged: {
+          addListener(fn) {
+            listeners.add(fn);
+          },
+          removeListener(fn) {
+            listeners.delete(fn);
+          },
+        },
+      },
+    },
+  };
+}
+
