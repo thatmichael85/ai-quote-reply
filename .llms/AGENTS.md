@@ -22,7 +22,9 @@ message box with a preset line and leaves the cursor ready to type.
 - Site page structures are not public APIs. Each site's DOM hooks live in its own self-registering
   adapter module under `src/sites/` (`src/sites/claude.js`, `src/sites/muse.js`), dispatched by
   `src/page.js` (003-R4, 003-R7). `core.js`, `placement.js`, `menu.js`, and `content.js` stay
-  site-agnostic.
+  site-agnostic. When adding a new AI frontend, follow the `QuoteBar.registerSite` contract and
+  5-step checklist in `README.md` ("Development & adding a new AI site"), using only synthetic text
+  and dummy IDs in test fixtures.
 - The extension must never send a message, and must never send data anywhere (001-R8, 001-R16).
 - Plain JavaScript, no build step for the extension itself. Dev-only tooling (tests) is fine.
 - Tests name the requirement they verify, e.g. `it("001-R5: prefixes every line with > ")`.
