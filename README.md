@@ -10,9 +10,9 @@ quotes in the same draft. Nothing is ever sent for you.
 
 <sub>The real extension on a stand-in chat page (recorded with Playwright, since claude.ai itself needs a login).</sub>
 
-![Multi-quote flow and dark-mode flip on a stand-in muse.ai thread](docs/screenshots/muse-demo.gif)
+![Multi-quote flow on a live muse.ai side chat](docs/screenshots/muse-demo.gif)
 
-<sub>AI Quote Reply v0.3.0 on a stand-in muse.ai thread (matching live DOM hooks, sidebar items redacted).</sub>
+<sub>AI Quote Reply v0.3.0 on a live muse.ai side chat (other sidebar rows and cursor label redacted).</sub>
 
 > **Not published to the Chrome Web Store.** This extension is installed unpacked directly from this repository (see [Install](#install)).
 
