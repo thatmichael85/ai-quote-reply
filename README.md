@@ -50,7 +50,7 @@ line under it, and the cursor waits at the end. Nothing is sent.
 
 ### muse.ai
 
-Recorded on a live  side chat (other sidebar rows and agent cursor label redacted).
+Recorded on a live `muse.ai` side chat (other sidebar rows and agent cursor label redacted).
 
 | Menu open above highlighted text | Two quotes queued in one draft (never auto-sent) |
 |---|---|
