@@ -1,9 +1,11 @@
-# ai-quote-reply (AI Quote Reply)
+# ai-quote-reply
 
 @~/.llms/dev-rules.md
 This is a code project: also follow `~/.llms/dev-rules.md`.
 
-A personal Chrome extension (Manifest V3, loaded unpacked) for Michael. On supported AI chat pages
+A personal Chrome extension (**AI Quote Reply**, Manifest V3, loaded unpacked — **not published to
+the Chrome Web Store**) for Michael. Formerly `claude-quote-bar` (repo, local folder, and package
+name renamed to `ai-quote-reply` on 2026-12-20; see spec `004`). On supported AI chat pages
 (`claude.ai/code` sessions, `claude.ai/chat` chats, `muse.ai` main chat and `/thread/<uuid>`),
 highlighting text in the conversation shows a small menu; each action quotes the text into the
 message box with a preset line and leaves the cursor ready to type.
@@ -11,7 +13,8 @@ message box with a preset line and leaves the cursor ready to type.
 ## Source of truth
 - Behaviour is defined by the specs in `.llms/specs/`. Start with `001-quote-bar.md`, then
   `002-chat-pages.md` (claude.ai chat pages), then `003-muse-ai-support.md` (multi-site adapter
-  registry, muse.ai support, rename to AI Quote Reply).
+  registry, muse.ai support, display name `AI Quote Reply`), then `004-repo-rename.md` (repo,
+  folder, and package renamed from `claude-quote-bar` to `ai-quote-reply`).
 - When unsure how something should behave, check the specs before guessing.
 - Clickable UX mockup that 001 was agreed from: https://claude.ai/artifact/Cvu2LxUBxszAasVPYfTDNi
 
