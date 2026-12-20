@@ -24,6 +24,14 @@ A personal Chrome extension for AI chat apps. Highlight any text in a conversati
 
 Press a shortcut key or click an item while the menu is open; `Esc` closes it. The menu matches the page's light or dark theme and flips above the selection near the composer so it never covers the input box.
 
+## Customising quick replies
+
+Click the **AI Quote Reply** toolbar icon in Chrome (or open `chrome://extensions` → **AI Quote Reply** → **Extension options**) to open the quick-replies editor tab:
+
+- **Edit any reply:** change the symbol, label, single-key shortcut, group (`Reply`, `Explain`, `Decision`, `Custom`), or reply text of any default or custom item — for example, updating **Accept** to `"I accept this and then proceed with step 2."` Line breaks and trailing spaces (such as `"I disagree with this because "`) are preserved verbatim.
+- **Add, reorder, hide, or delete:** create new custom quick replies (multi-line supported, optional shortcut key), reorder within each group, hide or delete items you don't use, or **Reset to defaults** at any time.
+- **Local & live:** settings are saved locally in `chrome.storage.local` on this browser profile (selected conversation text is never stored anywhere) and already-open `claude.ai` and `muse.ai` tabs update immediately when you save.
+
 <details>
 <summary>More screenshots (light & dark themes, composer flip, multi-quote)</summary>
 
@@ -56,7 +64,7 @@ Press a shortcut key or click an item while the menu is open; `Esc` closes it. T
 
 After pulling updates or editing code, click the **Reload** icon on the extension card in `chrome://extensions`, then reload the chat tab.
 
-The extension runs only on the host matches in `manifest.json`, requests no extra permissions, stores nothing, and makes no network requests.
+The extension runs only on the host matches in `manifest.json`, requests only `"storage"` to save your quick-reply templates locally, never stores conversation text, and makes no network requests.
 
 ## Development & adding a new AI site
 
@@ -93,6 +101,6 @@ To add support for another AI frontend (humans and AI coding agents):
    | `readComposerText(el)` | optional | Overrides `QuoteBar.pageHelpers.readComposerText`. |
 
    Reuse `QuoteBar.pageHelpers` where applicable: `elementOf`, `isTextarea`, `readComposerText`, `insertIntoTextarea` (React-safe native value setter + bubbling `input` event), and `norm`.
-3. **Register in `manifest.json` & bump version:** add the host match to `content_scripts[0].matches`, list `src/sites/<site>.js` in `content_scripts[0].js` (after `src/page.js`, before `src/content.js`), keep the manifest permission-free (no `permissions`, `host_permissions`, background worker, storage, or network calls), and bump the minor version in both `manifest.json` and `package.json`.
+3. **Register in `manifest.json` & bump version:** add the host match to `content_scripts[0].matches`, list `src/sites/<site>.js` in `content_scripts[0].js` (after `src/page.js`, before `src/content.js`), keep permissions minimal (`["storage"]` only — no `host_permissions`, network calls, or storing conversation text), and bump the minor version in both `manifest.json` and `package.json`.
 4. **Add tests:** create `tests/fixtures/<site>.html` (synthetic text and dummy IDs only — never private chat content or real session URLs) and `tests/<site>.test.js`, update `tests/manifest.test.js`, and pass `npm test`.
 5. **Verify live:** click **Reload** on the extension card in `chrome://extensions`, reload the target chat tab, and confirm draft state updates, the Send button enables, and light/dark themes match.

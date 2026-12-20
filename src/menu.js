@@ -28,10 +28,11 @@
     }
     button:hover, button.active { background: var(--hover); }
     button:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; }
-    .g { font-family: ui-monospace, "SF Mono", Menlo, monospace; width: 1.1em; text-align: center; }
+    .g { font-family: ui-monospace, "SF Mono", Menlo, monospace; width: 1.1em; text-align: center; flex-shrink: 0; }
+    .l { overflow: hidden; text-overflow: ellipsis; }
     [data-id="accept"] .g { color: var(--good); }
     [data-id="reject"] .g, [data-id="disagree"] .g { color: var(--bad); }
-    .k { margin-left: auto; padding-left: 14px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px; color: var(--muted); }
+    .k { margin-left: auto; padding-left: 14px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px; color: var(--muted); flex-shrink: 0; }
     [data-divider] { height: 1px; margin: 3px 6px; background: var(--muted); opacity: .35; }
     .note { padding: 8px 10px; max-width: 260px; white-space: normal; }
     .qb::after {
@@ -44,7 +45,7 @@
     @media (prefers-reduced-motion: reduce) { .qb { animation: none; } }
   `;
 
-  QB.createMenu = ({ onAction }) => {
+  QB.createMenu = ({ onAction, actions = QB.DEFAULT_ACTIONS }) => {
     const host = document.createElement("div");
     host.setAttribute("data-quote-bar", "");
     host.style.cssText = "all: initial; position: fixed; z-index: 2147483647; left: 0; top: 0; display: none;";
@@ -64,30 +65,52 @@
     note.setAttribute("role", "status");
     note.hidden = true;
 
-    QB.MENU_GROUPS.forEach((group, gi) => {
-      if (gi > 0) {
-        const d = document.createElement("div");
-        d.setAttribute("data-divider", "");
-        d.setAttribute("aria-hidden", "true");
-        rows.appendChild(d);
-      }
-      for (const id of group) {
-        const p = QB.PRESETS[id];
-        const b = document.createElement("button");
-        b.type = "button";
-        b.dataset.id = id;
-        b.setAttribute("aria-label", `${p.label} (${p.key.toUpperCase()})`);
-        for (const [cls, txt] of [["g", p.glyph], ["l", p.label], ["k", p.key.toUpperCase()]]) {
-          const s = document.createElement("span");
-          s.className = cls;
-          s.textContent = txt;
-          if (cls !== "l") s.setAttribute("aria-hidden", "true");
-          b.appendChild(s);
+    let visibleCount = 0;
+
+    // 005-R3: renders only non-hidden actions grouped in order, omitting empty groups and empty key/glyph badges.
+    function renderRows(list) {
+      rows.replaceChildren();
+      visibleCount = 0;
+      const groups = QB.visibleGroups(list);
+      groups.forEach((group, gi) => {
+        if (gi > 0) {
+          const d = document.createElement("div");
+          d.setAttribute("data-divider", "");
+          d.setAttribute("aria-hidden", "true");
+          rows.appendChild(d);
         }
-        b.addEventListener("click", () => onAction(id));
-        rows.appendChild(b);
-      }
-    });
+        for (const p of group) {
+          visibleCount++;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.dataset.id = p.id;
+          const upperKey = p.key ? p.key.toUpperCase() : "";
+          b.setAttribute("aria-label", upperKey ? `${p.label} (${upperKey})` : p.label);
+          if (p.glyph) {
+            const g = document.createElement("span");
+            g.className = "g";
+            g.textContent = p.glyph;
+            g.setAttribute("aria-hidden", "true");
+            b.appendChild(g);
+          }
+          const l = document.createElement("span");
+          l.className = "l";
+          l.textContent = p.label;
+          b.appendChild(l);
+          if (upperKey) {
+            const k = document.createElement("span");
+            k.className = "k";
+            k.textContent = upperKey;
+            k.setAttribute("aria-hidden", "true");
+            b.appendChild(k);
+          }
+          b.addEventListener("click", () => onAction(p.id));
+          rows.appendChild(b);
+        }
+      });
+    }
+
+    renderRows(actions);
 
     el.append(rows, note);
     root.append(style, el);
@@ -103,6 +126,10 @@
       el,
       isOpen: () => host.style.display !== "none",
       isNoting: () => noting && host.style.display !== "none",
+      hasVisibleActions: () => visibleCount > 0,
+      setActions(nextActions) {
+        renderRows(nextActions);
+      },
       measure(maxWidth) {
         host.style.visibility = "hidden";
         host.style.display = "block";
@@ -133,7 +160,7 @@
         host.style.display = "none";
       },
       flash(id) {
-        const b = rows.querySelector(`[data-id="${id}"]`);
+        const b = [...rows.querySelectorAll("button")].find((btn) => btn.dataset.id === id);
         if (!b) return;
         b.classList.add("active");
         setTimeout(() => b.classList.remove("active"), 120);

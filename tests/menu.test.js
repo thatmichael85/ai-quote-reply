@@ -81,4 +81,36 @@ describe("createMenu", () => {
     expect(menu.host.shadowRoot).toBe(menu.root);
     expect(menu.host.hasAttribute("data-quote-bar")).toBe(true);
   });
+  it("005-R3: renders custom groups, omits hidden items and empty groups/badges, and updates via setActions", () => {
+    menu.setActions([
+      { id: "reply", label: "Reply", key: "r", glyph: "↩", text: "", group: "reply", hidden: true },
+      { id: "accept", label: "Accept & run", key: "a", glyph: "✓", text: "Go ahead.", group: "decision", hidden: false },
+      { id: "custom-1", label: "Ask for tests", key: "t", glyph: "⚗", text: "Add tests.", group: "custom", hidden: false },
+      { id: "custom-2", label: "Nitpick", key: "", glyph: "", text: "Minor nit: ", group: "custom", hidden: false },
+    ]);
+    // Only 2 non-empty groups ("decision" and "custom") -> 1 divider
+    expect(menu.root.querySelectorAll("[data-divider]")).toHaveLength(1);
+    expect(buttons().map((b) => b.dataset.id)).toEqual(["accept", "custom-1", "custom-2"]);
+    expect(buttons().map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Accept & run (A)",
+      "Ask for tests (T)",
+      "Nitpick",
+    ]);
+    // Keyless & glyphless custom action omits .g and .k spans cleanly
+    const nitBtn = buttons()[2];
+    expect(nitBtn.querySelector(".g")).toBe(null);
+    expect(nitBtn.querySelector(".k")).toBe(null);
+    expect(nitBtn.textContent).toBe("Nitpick");
+
+    nitBtn.click();
+    expect(onAction).toHaveBeenCalledWith("custom-2");
+  });
+  it("005-R4: hasVisibleActions becomes false when all actions are hidden or deleted", () => {
+    expect(menu.hasVisibleActions()).toBe(true);
+    menu.setActions(QB.defaultActions().map((a) => ({ ...a, hidden: true })));
+    expect(menu.hasVisibleActions()).toBe(false);
+    expect(buttons()).toHaveLength(0);
+    menu.setActions([]);
+    expect(menu.hasVisibleActions()).toBe(false);
+  });
 });

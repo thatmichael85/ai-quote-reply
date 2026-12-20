@@ -18,7 +18,33 @@
 
     let selectedText = "";
     let selectedConv = null;
-    const menu = QB.createMenu({ onAction: (id) => run(id) });
+    let actions = QB.defaultActions();
+    let stopped = false;
+    let changedBeforeLoad = false;
+    const menu = QB.createMenu({ onAction: (id) => run(id), actions });
+
+    function applyActions(nextActions) {
+      actions = nextActions;
+      menu.setActions(actions);
+      if (!menu.hasVisibleActions()) {
+        if (!menu.isNoting()) menu.hide();
+        return;
+      }
+      if (menu.isOpen() && !menu.isNoting()) place();
+    }
+
+    if (typeof QB.subscribeQuickReplies === "function") {
+      const unsub = QB.subscribeQuickReplies((next) => {
+        changedBeforeLoad = true;
+        if (!stopped) applyActions(next);
+      });
+      listeners.push(unsub);
+    }
+    if (typeof QB.loadQuickReplies === "function") {
+      QB.loadQuickReplies().then((loaded) => {
+        if (!stopped && !changedBeforeLoad) applyActions(loaded);
+      });
+    }
 
     const isEditable = (el) =>
       !!el &&
@@ -82,9 +108,10 @@
         : { x: 0, y: 0, width: doc.documentElement.clientWidth || win.innerWidth, height: win.innerHeight };
     }
 
-    // 001-R10, R11
+    // 001-R10, R11, 005-R4
     function place() {
       try {
+        if (!menu.hasVisibleActions()) return menu.hide();
         const q = qualifyingSelection();
         if (!q) return menu.hide();
         selectedText = q.text;
@@ -115,7 +142,9 @@
     }
 
     async function insertOrCopy(id) {
-      const block = QB.buildBlock(id, selectedText);
+      const action = actions.find((a) => a.id === id && !a.hidden);
+      if (!action) return;
+      const block = QB.buildBlock(action, selectedText, actions);
       const box = selectedConv?.isConnected ? QB.composerFor(selectedConv) : null;
       let ok = false;
       if (box) {
@@ -143,13 +172,13 @@
     on(win.visualViewport, "resize", follow);
     on(win.visualViewport, "scroll", follow);
 
-    // 001-R9
+    // 001-R9, 005-R5
     on(
       win,
       "keydown",
       (e) => {
         if (!menu.isOpen() || isEditable(doc.activeElement)) return;
-        const cmd = QB.keyToCommand(e);
+        const cmd = QB.keyToCommand(e, actions);
         if (!cmd) return;
         e.preventDefault();
         e.stopPropagation();
@@ -165,11 +194,12 @@
     );
 
     teardown = () => {
+      stopped = true;
       listeners.forEach((off) => off());
       menu.host.remove();
       teardown = null;
     };
-    return { menu, place };
+    return { menu, place, getActions: () => actions.slice() };
   };
 
   QB.stop = () => {

@@ -88,6 +88,111 @@ describe("keyToCommand", () => {
     expect(QB.keyToCommand({ key: "a", isComposing: true })).toBe(null);
     expect(QB.keyToCommand({ key: "q" })).toBe(null);
   });
+  it("005-R5: custom action keys match case-insensitively while hidden and keyless actions do not fire", () => {
+    const custom = [
+      { id: "accept", label: "Accept", key: "a", glyph: "✓", text: "Hidden", group: "decision", hidden: true },
+      { id: "next", label: "Next step", key: "n", glyph: "→", text: "Do next", group: "custom", hidden: false },
+      { id: "nokey", label: "No key", key: "", glyph: "", text: "Clickable only", group: "custom", hidden: false },
+    ];
+    expect(QB.keyToCommand({ key: "a" }, custom)).toBe(null);
+    expect(QB.keyToCommand({ key: "N" }, custom)).toBe("next");
+    expect(QB.keyToCommand({ key: "" }, custom)).toBe(null);
+    expect(QB.keyToCommand({ key: "Escape" }, custom)).toBe("close");
+  });
+});
+
+describe("custom quick replies validation and storage parsing (spec 005)", () => {
+  it("005-R1: defaultActions returns fresh mutable copies of the six defaults", () => {
+    const a = QB.defaultActions();
+    const b = QB.defaultActions();
+    expect(a).toHaveLength(6);
+    a[3].text = "Modified";
+    expect(b[3].text).toBe("I accept this.");
+  });
+
+  it("005-R1: parseStoredConfig falls back to defaults on missing, wrong-version, or corrupt payloads", () => {
+    expect(QB.parseStoredConfig(null)).toEqual({ actions: QB.defaultActions(), fromFallback: true });
+    expect(QB.parseStoredConfig("corrupt")).toEqual({ actions: QB.defaultActions(), fromFallback: true });
+    expect(QB.parseStoredConfig({ version: 99, actions: [] }).fromFallback).toBe(true);
+    expect(QB.parseStoredConfig({ version: 1, actions: [{ id: "bad", label: "" }] }).fromFallback).toBe(true);
+  });
+
+  it("005-R1/R4: parseStoredConfig accepts a valid empty action list when all actions were deleted", () => {
+    expect(QB.parseStoredConfig({ version: 1, actions: [] })).toEqual({ actions: [], fromFallback: false });
+  });
+
+  it("005-R2: buildBlock inserts custom multi-line and trailing-space reply text verbatim", () => {
+    const actions = [
+      {
+        id: "accept",
+        label: "Accept + Next",
+        key: "a",
+        glyph: "✓",
+        text: "I accept this and then:\n1. Run tests\n2. Follow up with ",
+        group: "decision",
+        hidden: false,
+      },
+    ];
+    expect(QB.buildBlock("accept", "Proposed plan\n", actions)).toBe(
+      "> Proposed plan\n\nI accept this and then:\n1. Run tests\n2. Follow up with ",
+    );
+  });
+
+  it("005-R8: validateActions rejects blank labels, multi-char/space keys, duplicate keys (even hidden), bad groups, and duplicate IDs", () => {
+    expect(
+      QB.validateActions([{ id: "c1", label: "   ", glyph: "", key: "k", text: "ok", group: "custom", hidden: false }]).ok,
+    ).toBe(false);
+
+    expect(
+      QB.validateActions([{ id: "c1", label: "Two chars", glyph: "", key: "ab", text: "ok", group: "custom", hidden: false }]).ok,
+    ).toBe(false);
+
+    expect(
+      QB.validateActions([{ id: "c1", label: "Space key", glyph: "", key: " ", text: "ok", group: "custom", hidden: false }]).ok,
+    ).toBe(false);
+
+    const dupHiddenKey = QB.validateActions([
+      { id: "c1", label: "First", glyph: "", key: "k", text: "1", group: "custom", hidden: true },
+      { id: "c2", label: "Second", glyph: "", key: "K", text: "2", group: "custom", hidden: false },
+    ]);
+    expect(dupHiddenKey.ok).toBe(false);
+    expect(dupHiddenKey.errors[0].field).toBe("key");
+
+    expect(
+      QB.validateActions([{ id: "c1", label: "Bad group", glyph: "", key: "", text: "ok", group: "unknown", hidden: false }]).ok,
+    ).toBe(false);
+
+    expect(
+      QB.validateActions([
+        { id: "dup", label: "One", glyph: "", key: "1", text: "a", group: "custom", hidden: false },
+        { id: "dup", label: "Two", glyph: "", key: "2", text: "b", group: "custom", hidden: false },
+      ]).ok,
+    ).toBe(false);
+  });
+
+  it("005-R2/R8: validateActions trims label and normalises key to lowercase while leaving reply text untouched", () => {
+    const res = QB.validateActions([
+      {
+        id: "custom-1",
+        label: "  Elaborate  ",
+        glyph: " + ",
+        key: "L",
+        text: "  keep leading and trailing spaces  \nsecond line ",
+        group: "custom",
+        hidden: false,
+      },
+    ]);
+    expect(res.ok).toBe(true);
+    expect(res.actions[0]).toEqual({
+      id: "custom-1",
+      label: "Elaborate",
+      glyph: "+",
+      key: "l",
+      text: "  keep leading and trailing spaces  \nsecond line ",
+      group: "custom",
+      hidden: false,
+    });
+  });
 });
 
 describe("isDarkColor", () => {

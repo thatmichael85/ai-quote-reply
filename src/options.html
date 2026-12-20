@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>AI Quote Reply — Quick Replies</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main id="options-app" class="app">
+      <header class="page-header">
+        <div>
+          <h1>AI Quote Reply</h1>
+          <p class="subtitle">
+            Customise the quick replies shown when you highlight conversation text on supported AI chat pages.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="add-reply-btn" class="btn secondary">+ Add quick reply</button>
+          <button type="button" id="reset-btn" class="btn ghost">Reset to defaults</button>
+        </div>
+      </header>
+
+      <p class="hint-banner" id="verbatim-note">
+        Reply text is inserted verbatim under the quoted selection — line breaks and trailing spaces (for example,
+        <code>I disagree with this because </code>) are preserved exactly as typed. Nothing is ever sent automatically.
+      </p>
+
+      <section id="reset-confirm" class="confirm-bar" role="region" aria-label="Confirm reset to defaults" hidden>
+        <p class="confirm-text">
+          Restore the six default quick replies and discard any custom edits?
+        </p>
+        <div class="confirm-actions">
+          <button type="button" id="confirm-reset-btn" class="btn danger">Confirm reset</button>
+          <button type="button" id="cancel-reset-btn" class="btn secondary">Cancel</button>
+        </div>
+      </section>
+
+      <div id="error-summary" class="error-banner" role="alert" aria-live="assertive" hidden></div>
+
+      <form id="options-form" aria-label="Quick replies configuration" novalidate>
+        <div id="groups-container" class="groups"></div>
+
+        <footer class="save-bar">
+          <span id="save-status" class="save-status" role="status" aria-live="polite"></span>
+          <button type="submit" id="save-btn" class="btn primary">Save changes</button>
+        </footer>
+      </form>
+    </main>
+
+    <script src="core.js"></script>
+    <script src="storage.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

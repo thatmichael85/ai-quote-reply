@@ -1,13 +1,25 @@
 {
   "manifest_version": 3,
   "name": "AI Quote Reply",
-  "version": "0.3.0",
-  "description": "Highlight text in supported AI chats (claude.ai, muse.ai) to quote it into the message box with a preset reply.",
+  "version": "0.4.0",
+  "description": "Highlight text in supported AI chats (claude.ai, muse.ai) to quote it into the message box with customisable quick replies.",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "AI Quote Reply — Quick Replies"
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "options_ui": {
+    "page": "src/options.html",
+    "open_in_tab": true
+  },
   "content_scripts": [
     {
       "matches": ["https://claude.ai/*", "https://muse.ai/*"],
       "js": [
         "src/core.js",
+        "src/storage.js",
         "src/placement.js",
         "src/page.js",
         "src/sites/claude.js",

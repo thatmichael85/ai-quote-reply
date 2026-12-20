@@ -3,12 +3,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import "../src/core.js";
+import "../src/storage.js";
 import "../src/placement.js";
 import "../src/page.js";
 import "../src/sites/claude.js";
 import "../src/menu.js";
 import "../src/content.js";
-import { FakeDataTransfer, FakeClipboardEvent, emulateEditorPaste } from "./helpers.js";
+import { FakeDataTransfer, FakeClipboardEvent, emulateEditorPaste, createFakeChromeStorage } from "./helpers.js";
 
 const QB = globalThis.QuoteBar;
 const fixture = readFileSync(resolve(process.cwd(), "tests/fixtures/session.html"), "utf8");
@@ -190,6 +191,27 @@ describe("running actions", () => {
   });
   it("001-R18/R3: a selection spanning both panes does not open the menu", async () => {
     await selectAndRelease(textOf("assistant-text"), 0, textOf("side-text"), 5);
+    expect(isOpen()).toBe(false);
+  });
+  it("005-R4/R9: live storage updates hide an open menu when all actions become hidden and re-enable when restored", async () => {
+    QB.stop();
+    const env = createFakeChromeStorage();
+    vi.stubGlobal("chrome", env.chrome);
+    ctl = QB.start(window);
+    await tick();
+
+    await selectAndRelease(textOf("assistant-text"), 0, textOf("assistant-text"), 11);
+    expect(isOpen()).toBe(true);
+
+    // Hide all actions -> open menu immediately closes and new selections do not open it
+    await QB.saveQuickReplies(
+      QB.defaultActions().map((a) => ({ ...a, hidden: true })),
+      env.chrome,
+    );
+    await tick();
+    expect(isOpen()).toBe(false);
+
+    await selectAndRelease(textOf("assistant-text"), 0, textOf("assistant-text"), 11);
     expect(isOpen()).toBe(false);
   });
 });
