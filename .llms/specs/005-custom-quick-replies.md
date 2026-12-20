@@ -2,7 +2,7 @@
 id: "005"
 title: "User-customizable quick replies"
 description: "Users can edit, hide, delete, reorder, reset, and add custom quick replies via an options page persisted in chrome.storage.local"
-status: draft
+status: active
 date: 2026-12-20
 supersedes: ["001-R4", "001-R5", "001-R9", "003-R3"]
 scope: []
