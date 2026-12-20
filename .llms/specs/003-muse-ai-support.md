@@ -2,7 +2,7 @@
 id: "003"
 title: "Multi-site support starting with muse.ai"
 description: "Quote menu works on claude.ai and muse.ai via a pluggable per-site adapter registry; renamed to AI Quote Reply"
-status: draft
+status: active
 date: 2026-12-20
 supersedes: ["001-R16", "001-R17", "002-R1", "002-R4"]
 scope: []
