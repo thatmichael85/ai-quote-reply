@@ -1,4 +1,4 @@
-# claude-quote-bar (AI Quote Reply)
+# ai-quote-reply (AI Quote Reply)
 
 @~/.llms/dev-rules.md
 This is a code project: also follow `~/.llms/dev-rules.md`.

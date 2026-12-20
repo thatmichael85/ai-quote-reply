@@ -31,6 +31,8 @@ Esc closes the menu. Behaviour is defined in [`.llms/specs/001-quote-bar.md`](.l
 
 ## How it looks
 
+### claude.ai
+
 **Highlight text and the menu appears.** It matches the page's theme.
 
 | Light | Dark |
@@ -46,13 +48,21 @@ line under it, and the cursor waits at the end. Nothing is sent.
 
 ![Menu shown above a highlighted sentence near the message box](docs/screenshots/3-flips-above-dark.png)
 
+### muse.ai
+
+Recorded on a live `muse.ai` side chat (other sidebar rows and agent cursor label redacted).
+
+| Menu open above highlighted text | Two quotes queued in one draft (never auto-sent) |
+|---|---|
+| ![AI Quote Reply menu above highlighted text on live muse.ai](docs/screenshots/muse-1-menu.png) | ![Two quotes queued in the live muse.ai message box with Send enabled](docs/screenshots/muse-2-multi-quote.png) |
+
 ## Install
 
 This extension is **not published to the Chrome Web Store** — load it unpacked from this repository:
 
 1. Clone this repository (or pull the latest changes).
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
-3. Click **Load unpacked** and choose this folder (`claude-quote-bar`).
+3. Click **Load unpacked** and choose this folder (`ai-quote-reply`).
 4. Open or reload a supported `claude.ai` or `muse.ai` chat tab.
 
 After pulling updates or changing the code, click the reload icon on the extension's card in
